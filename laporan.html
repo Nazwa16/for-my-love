@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Gift</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================================
+           RESET + BODY
+           ========================================================= */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Nunito Sans', sans-serif;
+            background: #F6ECEA;
+            overflow-x: hidden;
+            height: 100vh;
+            width: 100vw;
+            position: fixed;
+        }
+
+        /* Smooth transitions for every page */
+        .page {
+            height: 100vh;
+            width: 100%;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            position: relative;
+            animation: fadeIn 0.5s ease forwards;
+        }
+        .page.active { display: flex; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* =========================================================
+           CLOSE BUTTON (X)
+           ========================================================= */
+        .close-btn {
+            position: fixed;
+            top: 18px;
+            right: 18px;
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            background: rgba(255,255,255,0.9);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+            border: 2px solid #E4A1AF;
+            color: #D36D86;
+            font-size: 22px;
+            font-weight: 700;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            transition: all .18s ease;
+        }
+        .close-btn.show { display: flex; }
+        .close-btn:hover { transform: scale(1.07); background: #E4A1AF; color: #fff; }
+
+        /* =========================================================
+           ORNAMENTS (FLOATING EMOJIS)
+           ========================================================= */
+        .ornament {
+            position: absolute;
+            opacity: 0.14;
+            font-size: 60px;
+            pointer-events: none;
+            animation: float 8s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50%      { transform: translateY(-14px) rotate(6deg); }
+        }
+
+        .ornament-1 { top: 8%; left: 8%; }
+        .ornament-2 { top: 18%; right: 10%; }
+        .ornament-3 { bottom: 12%; left: 10%; }
+        .ornament-4 { bottom: 16%; right: 8%; }
+
+        /* =========================================================
+           LOADING PAGE — CENTERED PERFECT
+           ========================================================= */
+        #loading-page {
+            justify-content: center;
+            align-items: center;
+            padding: 0;
+        }
+        .loading-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255,255,255,0.88);
+            padding: 40px;
+            border-radius: 22px;
+            border: 1px solid rgba(255,255,255,0.6);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+        .loading-card h1 {
+            font-family: 'Fredoka';
+            font-size: 38px;
+            color: #D17381;
+        }
+        .loading-card h2 {
+            font-family: 'Fredoka';
+            font-size: 28px;
+            color: #A27D7F;
+        }
+        .progress-container {
+            width: 100%;
+            background: #F5D9D5;
+            height: 44px;
+            border-radius: 14px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg,#E48799,#E9A4A7,#E48799);
+            color: white;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: width .3s ease;
+        }
+
+        /* =========================================================
+           MENU CARD
+           ========================================================= */
+        .menu-card {
+            background: rgba(255,255,255,0.9);
+            padding: 32px;
+            border-radius: 20px;
+            max-width: 620px;
+            width: 92%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+        .menu-card h1 {
+            font-family: "Fredoka";
+            font-size: 36px;
+            color: #D17381;
+            margin-bottom: 4px;
+        }
+        .menu-btn {
+            padding: 20px;
+            border-radius: 16px;
+            background: #F9E3E1;
+            border: 1.5px solid #E8B4BC;
+            font-weight: 700;
+            transition: all .2s ease;
+        }
+        .menu-btn:hover {
+            transform: translateY(-4px);
+            background: #E7C6C6;
+        }
+
+        /* =========================================================
+           MESSAGE PAGE
+           ========================================================= */
+        .message-card {
+            width: 92%;
+            max-width: 650px;
+            background: rgba(255,255,255,0.9);
+            padding: 32px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,.08);
+        }
+        .message-header h2 {
+            font-family: 'Fredoka';
+            font-size: 28px;
+            color: #B07F82;
+        }
+
+        .message-content {
+            background: #FAE7E5;
+            padding: 16px;
+            border-radius: 14px;
+            height: 56vh;
+            overflow-y: auto;
+        }
+        .message-text {
+            font-size: 18px;
+            color: #6A5354;
+            line-height: 1.7;
+        }
+
+        /* =========================================================
+           GALLERY — POLAROID AESTHETIC
+           ========================================================= */
+        #gallery-page {
+            background: linear-gradient(135deg,#F2D5CA,#FBEDEC);
+        }
+
+        .gallery-romantic {
+            font-family: "Fredoka";
+            font-size: 18px;
+            color: #8B6F6E;
+            margin-bottom: 16px;
+            opacity: 0.85;
+        }
+
+        .polaroid-gallery {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 36px;
+            padding-top: 12px;
+        }
+
+        .polaroid {
+            width: 210px;
+            padding: 12px 12px 28px;
+            background: white;
+            border-radius: 8px;
+            transform: rotate(-4deg);
+            transition: .35s ease;
+            box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+            position: relative;
+        }
+        .polaroid:nth-child(2) { transform: rotate(6deg); }
+        .polaroid:nth-child(3) { transform: rotate(-2deg); }
+        .polaroid:nth-child(4) { transform: rotate(5deg); }
+
+        .polaroid img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 6px;
+            animation: kenburns 10s ease infinite alternate;
+        }
+
+        @keyframes kenburns {
+            from { transform: scale(1); }
+            to   { transform: scale(1.15); }
+        }
+
+        .polaroid:hover {
+            transform: rotate(0deg) scale(1.06);
+            box-shadow: 0 18px 32px rgba(0,0,0,0.18);
+        }
+
+        .polaroid span {
+            position: absolute;
+            bottom: 10px;
+            width: 100%;
+            text-align: center;
+            color: #C27181;
+            font-weight: 700;
+            opacity: 0.9;
+            font-style: italic;
+        }
+
+        /* =========================================================
+           MUSIC PAGE — CENTER BUTTON PERFECT
+           ========================================================= */
+        #music-page .nav-buttons { justify-content: center !important; }
+
+        .spotify-wrapper {
+            margin-top: 16px;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 10px 26px rgba(0,0,0,.12);
+        }
+
+        /* =========================================================
+           FINAL PAGE — NO BUTTONS
+           ========================================================= */
+        #final-page .nav-buttons { display: none !important; }
+
+        .final-card {
+            background: rgba(255,255,255,0.92);
+            padding: 32px;
+            border-radius: 20px;
+            max-width: 620px;
+            width: 92%;
+            text-align: center;
+            box-shadow: 0 12px 32px rgba(0,0,0,.1);
+        }
+        .final-message {
+            font-size: 20px;
+            color: #6A5354;
+            line-height: 1.7;
+            margin-bottom: 16px;
+        }
+        .final-highlight {
+            font-family: "Fredoka";
+            font-size: 30px;
+            color: #D17381;
+            margin: 10px 0;
+        }
+        .final-decoration {
+            font-size: 40px;
+            color: #D5868E;
+            opacity: 0.8;
+            margin: 10px 0 20px;
+        }
+        .final-signature {
+            margin-top: 10px;
+            font-style: italic;
+            color: #8B6F6E;
+            font-size: 16px;
+        }
+
+        /* =========================================================
+           NAV BUTTONS
+           ========================================================= */
+        .nav-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 18px;
+        }
+        .nav-btn {
+            padding: 14px 32px;
+            border-radius: 14px;
+            background: #F6DCDC;
+            border: 1.5px solid #E4B3BD;
+            font-weight: 700;
+            color: #855F62;
+            transition: .2s ease;
+        }
+        .nav-btn:hover {
+            background: #E8C4C8;
+            transform: translateY(-3px);
+        }
+
+        /* =========================================================
+           RESPONSIVE
+           ========================================================= */
+        @media(max-width: 480px) {
+            .polaroid { width: 160px; }
+            .polaroid img { height: 130px; }
+            .close-btn { width: 40px; height: 40px; }
+        }
+
+        .runa-box {
+            display: flex;
+            gap: 10px;
+            margin-top: 5px;
+            justify-content: center;
+        }
+
+        .runa-box div {
+            width: 45px;
+            height: 45px;
+            border-radius: 10px;
+            background: #FCECEE;
+            border: 2px solid #E8B5C1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: "Fredoka";
+            font-size: 20px;
+            color: #C86A7C;
+            animation: pop .45s ease;
+        }
+
+        @keyframes pop {
+            from { transform: scale(.6); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- CLOSE BUTTON -->
+    <button class="close-btn" id="closeBtn" onclick="goToMainMenu()">×</button>
+
+    <!-- FLOATING ORNAMENTS -->
+    <div class="ornament ornament-1">✨</div>
+    <div class="ornament ornament-2">💫</div>
+    <div class="ornament ornament-3">🌸</div>
+    <div class="ornament ornament-4">🎀</div>
+
+    <!-- LOADING PAGE -->
+    <div class="page active" id="loading-page">
+        <div class="loading-card">
+            <h1>BIRTHDAY</h1>
+            <h2>GIFT</h2>
+            <p>PREPARING SURPRISE...</p>
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar">1%</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN MENU -->
+    <div class="page" id="main-menu">
+        <div class="menu-card">
+            <h1>Happy Birthday!</h1>
+            <p>Please Start Button</p>
+
+            <div class="menu-buttons">
+                <button class="menu-btn" onclick="goToPage('message-page')">message</button>
+                <button class="menu-btn" onclick="goToPage('gallery-page')">gallery</button>
+                <button class="menu-btn" onclick="goToPage('music-page')">music</button>
+            </div>
+
+            <!-- RUNA BOX -->
+        <div class="runa-box">
+            <div>R</div>
+            <div>U</div>
+            <div>N</div>
+            <div>A</div>
+        </div>
+    </div>
+</div>
+
+    <!-- MESSAGE PAGE -->
+    <div class="page" id="message-page">
+        <div class="message-card">
+            <div class="message-header">
+                <h2>Message</h2>
+            </div>
+
+            <div class="message-content">
+                <div class="message-text" id="messageText"></div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="nav-btn" onclick="previousPage()">Back</button>
+                <button class="nav-btn next-btn" onclick="nextPage()">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GALLERY PAGE -->
+    <div class="page" id="gallery-page">
+
+        <div class="gallery-romantic">
+            Happy Birthday Love!
+        </div>
+
+        <div class="polaroid-gallery">
+            <div class="polaroid">
+                <img src="images/foto1.jpg">
+            </div>
+            <div class="polaroid">
+                <img src="images/foto2.jpg">
+            </div>
+            <div class="polaroid">
+                <img src="images/foto3.jpg">
+            </div>
+            <div class="polaroid">
+                <img src="images/foto4.jpg">
+            </div>
+        </div>
+
+        <div class="nav-buttons">
+            <button class="nav-btn" onclick="previousPage()">Back</button>
+            <button class="nav-btn next-btn" onclick="nextPage()">Next</button>
+        </div>
+    </div>
+
+    <!-- MUSIC PAGE -->
+    <div class="page" id="music-page">
+        <div class="music-card">
+            <div class="music-header">
+                <h2>Music</h2>
+            </div>
+
+            <div class="spotify-wrapper">
+                <iframe style="border-radius:12px"
+                    src="https://open.spotify.com/embed/track/4Pa4h41IgFmhbxsnVZO9pl?utm_source=generator"
+                    width="100%" height="352" frameBorder="0"
+                    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture">
+                </iframe>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="nav-btn" onclick="previousPage()">Back</button>
+                <button class="nav-btn next-btn" onclick="nextPage()">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FINAL PAGE -->
+    <div class="page" id="final-page">
+        <div class="final-card">
+            <div class="final-message">
+                Thank you for being the reason I smile every day.
+            </div>
+            <div class="final-highlight">You mean the world to me</div>
+            <div class="final-decoration">✨</div>
+            <div class="final-signature">Forever yours</div>
+        </div>
+    </div>
+
+    <script>
+        let currentPageIndex = 0;
+        const pages = [
+            'loading-page',
+            'main-menu',
+            'message-page',
+            'gallery-page',
+            'music-page',
+            'final-page'
+        ];
+
+        const fullMessage =
+"Happy birthday, dedek sayang! Thank you for being this soft, cute, and warm part of my life. You make everything feel lighter just by being here. Kakak selalu bersyukur punya adek. I hope today, and every day after this, brings you the happiness you deserve. I Love U, always.";
+
+        /* LOADING BAR */
+        let progress = 0;
+        const progressBar = document.getElementById('progressBar');
+        const loadingInterval = setInterval(() => {
+            progress += Math.random() * 15;
+            if (progress >= 100) {
+                progress = 100;
+                clearInterval(loadingInterval);
+                setTimeout(() => { goToPage('main-menu'); }, 400);
+            }
+            progressBar.style.width = progress + '%';
+            progressBar.textContent = Math.floor(progress) + '%';
+        }, 200);
+
+        /* PAGE NAVIGATION */
+        function goToPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+
+            currentPageIndex = pages.indexOf(id);
+
+            const closeBtn = document.getElementById('closeBtn');
+            if (id === 'loading-page' || id === 'main-menu') closeBtn.classList.remove('show');
+            else closeBtn.classList.add('show');
+
+            if (id === 'message-page') startTyping();
+        }
+
+        function nextPage() {
+            if (currentPageIndex < pages.length - 1)
+                goToPage(pages[currentPageIndex + 1]);
+        }
+        function previousPage() {
+            if (currentPageIndex > 1)
+                goToPage(pages[currentPageIndex - 1]);
+        }
+        function goToMainMenu() { goToPage('main-menu'); }
+
+        /* TYPING ANIMATION */
+        let typingIndex = 0;
+        let typingInterval;
+
+        function startTyping() {
+            const msg = document.getElementById('messageText');
+            msg.textContent = '';
+            typingIndex = 0;
+            if (typingInterval) clearInterval(typingInterval);
+
+            typingInterval = setInterval(() => {
+                if (typingIndex < fullMessage.length) {
+                    msg.textContent += fullMessage[typingIndex];
+                    typingIndex++;
+                    msg.parentElement.scrollTop = msg.parentElement.scrollHeight;
+                } else {
+                    clearInterval(typingInterval);
+                }
+            }, 50);
+        }
+
+        window.onload = function() { goToPage('loading-page'); };
+    </script>
+</body>
+</html>
+
